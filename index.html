@@ -916,7 +916,7 @@ const SESSIONS = [
     {id:"g-video", t:"Video session", p:150, h:1, kind:"video", inc:["1 hour","30–45 sec vintage-style highlight","All raw video clips","2 locations + outfit change"]},
     {id:"g-duo", t:"Duo photo + video", p:275, h:1.5, kind:"both", inc:["1.5 hours","50 edited photos + raw gallery","30–45 sec highlight + raw clips","2 locations + outfit change"]},
     {id:"g-mini", t:"Mini photo session", p:75, h:0.5, kind:"photo", inc:["30 minutes","25 edited photos","1 location"]}]},
-  {group:"Weddings, nikkahs & events", sub:"Custom quote. Starts at $600.", items:[
+  {group:"Weddings, nikkahs & events", sub:"Every price is custom.", items:[
             {id:"e-quote", t:"Custom event quote", from:1, p:600, h:0, kind:"both", inc:["Custom quote for your event"]}]}
 ];
 const CAMS = [
@@ -949,7 +949,7 @@ const EVTYPES=["Wedding","Nikkah","Dholki / mehndi","Engagement","Birthday / par
   const P=SESSIONS[0].items.slice().sort((a,b)=>a.p-b.p||(a.kind==="photo"?-1:1));
   const lists=[
     {h:"Portraits",sub:"Grads, couples, maternity, birthdays.",rows:P.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])},
-    {h:"Weddings & events",sub:"Nikkahs, dholkis, engagements, parties and more. Contact us for a custom quote. Our prices start at $600 and go up depending on your specific needs.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])}
+    {h:"Weddings & events",sub:"Nikkahs, dholkis, engagements, parties and more. Every event is different, so every price is custom. Tell us about yours and we'll send you a quote.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>custom price</small>",i.id])}
   ];
   $("priceList").innerHTML=lists.map(l=>`<div class="plist"><h3>${l.h.replace("&","&amp;")}</h3><p class="sub">${l.sub}</p>${
     l.rows.map(r=>`<div class="row pick" data-pkg="${r[3]}" role="button" tabindex="0"><span class="nd"><span class="n">${r[0]}</span><span class="d">${r[1]}</span></span><span class="dots"></span><span class="p">${r[2]}</span></div>`).join("")}</div>`).join("")
@@ -965,7 +965,7 @@ function isEvent(){const s=sess();return !!(s&&s.from);}
 function chip(id,label,price,on){return `<button type="button" class="chip" data-id="${id}" aria-pressed="${on}"><span>${label}</span>${price?`<em>${price}</em>`:""}</button>`;}
 function render(){
   $("pkgA").innerHTML=SESSIONS[0].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("");
-  $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
+  $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"",S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
   const ev=isEvent()||S.pkg==="other";
   $("evTimeField").hidden=!ev;$("locField").hidden=!S.pkg;$("locLabel").textContent=isEvent()?"Venue location*":"Location";$("evVenue").placeholder=isEvent()?"Venue name and address":"Where do you want to shoot?";$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");$("evOther").hidden=S.evType!=="Other";
   $("tierOpts").innerHTML=TIERS.map(t=>chip(t,t+" guests","",S.tier===t)).join("");
@@ -985,7 +985,7 @@ function extrasList(){return EXTRAS.filter(e=>S.extras.has(e.id)).map(e=>e.t);}
 function sum(){
   const s=sess(),el=$("sum");
   if(!s){el.innerHTML=S.pkg==="other"?`<b>Tell us what you need</b><span>We'll get back to you with a price.</span>`:`<b>Pick what you need</b><span>Your price shows up here.</span>`;return;}
-  if(s.from){el.innerHTML=`<b>${s.t} · starts at ${money(s.p)}</b><span>We'll get back to you in 1–2 days with your exact price. Nothing to pay yet.</span>`;return;}
+  if(s.from){el.innerHTML=`<b>${s.t}</b><span>We'll get back to you in 1–2 days with a price. Nothing to pay yet.</span>`;return;}
   const x=extrasList();
   el.innerHTML=`<b>${s.t}${x.length?" + "+x.join(", "):""} · starts at ${money(total())}</b><span>We'll get back to you in 1–2 days to confirm your price. Then we'll send your deposit info. Nothing to pay yet.</span>`;
 }
@@ -1012,7 +1012,7 @@ $("date").addEventListener("change",()=>{checkDate();sum();});
 function buildRequest(){
   const s=sess(),d=shootDate();
   return [`AFLAM REQUEST № ${ticketNo}`,
-    `Shoot: ${s?s.t+" (from "+money(s.p)+")":"Something else / not sure"}`,
+    `Shoot: ${s?s.t+(s.from?"":" (from "+money(s.p)+")"):"Something else / not sure"}`,
     S.vid?`Video style: ${S.vid}`:null,
     S.evType?`Event: ${(S.evType==="Other"&&$("evOther").value.trim()?$("evOther").value.trim():S.evType)}`:null,
     S.tier?`Guests: ${S.tier}`:null,
@@ -1053,13 +1053,13 @@ $("sendBtn").addEventListener("click",()=>{
     $("mailLink").href="mailto:"+CONFIG.email+"?subject="+encodeURIComponent("Booking request")+"&body="+encodeURIComponent(req);
     $("tkStamp").hidden=!ok;feedTicket(ok);
   };
-  const items=s?(s.from?[{label:s.t+" (starting price)",amount:s.p}]:[{label:s.t,amount:s.p}].concat(EXTRAS.filter(e=>S.extras.has(e.id)).map(e=>({label:e.t,amount:e.p})))):[{label:"Custom request",amount:0}];
+  const items=s?(s.from?[{label:s.t,amount:0}]:[{label:s.t,amount:s.p}].concat(EXTRAS.filter(e=>S.extras.has(e.id)).map(e=>({label:e.t,amount:e.p})))):[{label:"Custom request",amount:0}];
   const payload={inquiry:inq,fixed:false,ticket:ticketNo,name:$("name").value.trim(),email,session:s?s.t:"Custom request",
     coverage:s?({photo:"Photos",video:"Video",both:"Photos + video"}[s.kind])+(S.vid?" · "+S.vid:""):"",extras:extrasList().join(", "),
     date:d?ymd(d):"",flexible:!d,slot:$("slot").value,location:$("loc").value.trim(),people:S.tier||"",
     phone:$("phone").value.trim(),prefer:S.pref,
     notes:[S.evType?"Event: "+(S.evType==="Other"&&$("evOther").value.trim()?$("evOther").value.trim():S.evType):"",S.tier?"Guests: "+S.tier:"",$("evVenue").value.trim()?"Venue: "+$("evVenue").value.trim():"",$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
-    total:s?total():1,deposit:inq?0:dep(),depositDue:inq?"":ymd(depDue()),items,request:req};
+    total:s&&!s.from?total():1,deposit:inq?0:dep(),depositDue:inq?"":ymd(depDue()),items,request:req};
   const okSent=()=>{show(true);if(d)BOOKED.add(ymd(d));};
   if(GSR){GSR.withSuccessHandler(t=>{let r={};try{r=JSON.parse(t);}catch(e){}if(r.ok===false)show(false);else okSent();}).withFailureHandler(()=>show(false)).submitBooking(payload);return;}
   fetch(CONFIG.scriptUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
