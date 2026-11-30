@@ -916,10 +916,8 @@ const SESSIONS = [
     {id:"g-video", t:"Video session", p:150, h:1, kind:"video", inc:["1 hour","30–45 sec vintage-style highlight","All raw video clips","2 locations + outfit change"]},
     {id:"g-duo", t:"Duo photo + video", p:275, h:1.5, kind:"both", inc:["1.5 hours","50 edited photos + raw gallery","30–45 sec highlight + raw clips","2 locations + outfit change"]},
     {id:"g-mini", t:"Mini photo session", p:75, h:0.5, kind:"photo", inc:["30 minutes","25 edited photos","1 location"]}]},
-  {group:"Weddings, nikkahs & events", sub:"Priced by the day, not the hour. Custom quote for your event.", items:[
-    {id:"e-photo", t:"Photos", from:1, p:350, h:0, kind:"photo", inc:["Your whole event, start to finish","Edited photo gallery","All raw photos","48–72 hr sneak peeks"]},
-    {id:"e-video", t:"Video", from:1, p:350, h:0, kind:"video", inc:["Your whole event, start to finish","Two of us filming: cinematic + reel-style vertical","Tripod recording the whole night","Recap film + all raw clips"]},
-    {id:"e-both", t:"Photos + video", from:1, p:600, h:0, kind:"both", inc:["Your whole event, start to finish","Edited photo gallery + recap film","All raw photos + clips","48–72 hr sneak peeks"]}]}
+  {group:"Weddings, nikkahs & events", sub:"Custom quote. Starts at $600.", items:[
+            {id:"e-quote", t:"Custom event quote", from:1, p:600, h:0, kind:"both", inc:["Custom quote for your event"]}]}
 ];
 const CAMS = [
   {id:"photo", t:"Photography", s:"Fujifilm, Olympus + Canon · included"},
@@ -946,11 +944,11 @@ const ticketNo=String(Math.floor(1000+Math.random()*9000));
 const TIERS=["Under 50","50–100","100–200","200+"];
 
 (function(){
-  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-photo":"Your event day · edited gallery","e-video":"Your event day · cinematic + reels","e-both":"Your event day · the full story"};
+  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-quote":"Tell us about your event"};
   const P=SESSIONS[0].items.slice().sort((a,b)=>a.p-b.p||(a.kind==="photo"?-1:1));
   const lists=[
     {h:"Portraits",sub:"Grads, couples, maternity, birthdays.",rows:P.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])},
-    {h:"Weddings & events",sub:"Nikkahs, dholkis, engagements, parties. Once we book your day, it's all yours, so we price by the event, not the hour. Tell us your timeline and we'll send a custom quote.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])}
+    {h:"Weddings & events",sub:"Nikkahs, dholkis, engagements, parties and more. Contact us for a custom quote. Our prices start at $600 and go up depending on your specific needs.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])}
   ];
   $("priceList").innerHTML=lists.map(l=>`<div class="plist"><h3>${l.h.replace("&","&amp;")}</h3><p class="sub">${l.sub}</p>${
     l.rows.map(r=>`<div class="row pick" data-pkg="${r[3]}" role="button" tabindex="0"><span class="nd"><span class="n">${r[0]}</span><span class="d">${r[1]}</span></span><span class="dots"></span><span class="p">${r[2]}</span></div>`).join("")}</div>`).join("")
