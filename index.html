@@ -463,7 +463,7 @@ footer a{color:#f4ece5}
 .callnote{margin:12px 0 4px;padding:12px 14px;border:1px dashed rgba(58,48,55,.35);border-radius:8px;font-size:13px;line-height:1.5}
 .callnote b{display:block;font:700 10px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 #tier{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
-.pay-only[hidden],#guestsField[hidden],#tierField[hidden]{display:none}
+.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}
 
 .plist .p,.opt .pr{white-space:nowrap}
 .plist .p small,.opt .pr small{font-size:.55em;letter-spacing:.04em;opacity:.7;margin-right:2px}
@@ -778,6 +778,7 @@ footer a{color:#f4ece5}
           </div>
 
           <div class="field" id="tierField" hidden style="display:none"><div class="chips" id="tierOpts"></div></div>
+          <div class="field" id="evTimeField" hidden><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div>
           <div class="field" id="vidField" hidden><span class="fl">Video style</span><div class="chips" id="vidOpts"></div></div>
 
           <div class="field"><span class="fl">When?*</span>
@@ -915,10 +916,10 @@ const SESSIONS = [
     {id:"g-video", t:"Video session", p:150, h:1, kind:"video", inc:["1 hour","30–45 sec vintage-style highlight","All raw video clips","2 locations + outfit change"]},
     {id:"g-duo", t:"Duo photo + video", p:275, h:1.5, kind:"both", inc:["1.5 hours","50 edited photos + raw gallery","30–45 sec highlight + raw clips","2 locations + outfit change"]},
     {id:"g-mini", t:"Mini photo session", p:75, h:0.5, kind:"photo", inc:["30 minutes","25 edited photos","1 location"]}]},
-  {group:"Weddings, nikkahs & events", sub:"Starting prices.", items:[
-    {id:"e-ess", t:"Essential", from:1, p:600, h:4, kind:"both", inc:["Up to 4 hours","Edited photo set","All raw photos + clips","1 social-ready recap edit","48–72 hr sneak peeks"]},
-    {id:"e-sig", t:"Signature", from:1, p:990, h:6, kind:"both", inc:["Up to 6 hours","Photos + video","Cinematic recap film","Curated photo set","All raw content"]},
-    {id:"e-full", t:"Full story", from:1, p:1300, h:10, kind:"both", inc:["Full day, up to 10 hours","Everything in Signature","Bonus vintage home-movie edit","Expanded photo set","Priority turnaround"]}]}
+  {group:"Weddings, nikkahs & events", sub:"Priced by the day, not the hour. Custom quote for your event.", items:[
+    {id:"e-photo", t:"Photos", from:1, p:350, h:0, kind:"photo", inc:["Your whole event, start to finish","Edited photo gallery","All raw photos","48–72 hr sneak peeks"]},
+    {id:"e-video", t:"Video", from:1, p:350, h:0, kind:"video", inc:["Your whole event, start to finish","Two of us filming: cinematic + reel-style vertical","Tripod recording the whole night","Recap film + all raw clips"]},
+    {id:"e-both", t:"Photos + video", from:1, p:600, h:0, kind:"both", inc:["Your whole event, start to finish","Edited photo gallery + recap film","All raw photos + clips","48–72 hr sneak peeks"]}]}
 ];
 const CAMS = [
   {id:"photo", t:"Photography", s:"Fujifilm, Olympus + Canon · included"},
@@ -945,11 +946,11 @@ const ticketNo=String(Math.floor(1000+Math.random()*9000));
 const TIERS=["Under 50","50–100","100–200","200+"];
 
 (function(){
-  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-ess":"Up to 4 hours · photos + video","e-sig":"Up to 6 hours · photos + recap film","e-full":"Full day · everything included"};
+  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-photo":"Your event day · edited gallery","e-video":"Your event day · cinematic + reels","e-both":"Your event day · the full story"};
   const P=SESSIONS[0].items.slice().sort((a,b)=>a.p-b.p||(a.kind==="photo"?-1:1));
   const lists=[
     {h:"Portraits",sub:"Grads, couples, maternity, birthdays.",rows:P.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])},
-    {h:"Weddings & events",sub:"Nikkahs, engagements, parties and more.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])}
+    {h:"Weddings & events",sub:"Nikkahs, dholkis, engagements, parties. Once we book your day, it's all yours, so we price by the event, not the hour. Tell us your timeline and we'll send a custom quote.",rows:SESSIONS[1].items.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])}
   ];
   $("priceList").innerHTML=lists.map(l=>`<div class="plist"><h3>${l.h.replace("&","&amp;")}</h3><p class="sub">${l.sub}</p>${
     l.rows.map(r=>`<div class="row pick" data-pkg="${r[3]}" role="button" tabindex="0"><span class="nd"><span class="n">${r[0]}</span><span class="d">${r[1]}</span></span><span class="dots"></span><span class="p">${r[2]}</span></div>`).join("")}</div>`).join("")
@@ -967,7 +968,7 @@ function render(){
   $("pkgA").innerHTML=SESSIONS[0].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("");
   $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
   const ev=isEvent()||S.pkg==="other";
-  $("tierField").hidden=!isEvent();
+  $("tierField").hidden=!isEvent();$("evTimeField").hidden=!ev;
   $("tierOpts").innerHTML=TIERS.map(t=>chip(t,t+" guests","",S.tier===t)).join("");
   const hv=!!(sess()&&sess().kind!=="photo");$("vidField").hidden=!hv;if(!hv)S.vid="";
   $("vidOpts").innerHTML=VIDS.map(v=>chip(v,v,"",S.vid===v)).join("");
@@ -1013,6 +1014,7 @@ function buildRequest(){
   return [`AFLAM REQUEST № ${ticketNo}`,
     `Shoot: ${s?s.t+" (from "+money(s.p)+")":"Something else / not sure"}`,
     S.vid?`Video style: ${S.vid}`:null,
+    $("evTime").value.trim()?`Event time: ${$("evTime").value.trim()}`:null,
     `Add-ons: ${extrasList().join(", ")||"None"}`,
     `Date: ${d?fmtD(d)+", "+d.getFullYear():"Flexible"}`,
     `Location: ${$("loc").value.trim()||"TBD"}`,
@@ -1053,7 +1055,7 @@ $("sendBtn").addEventListener("click",()=>{
     coverage:s?({photo:"Photos",video:"Video",both:"Photos + video"}[s.kind])+(S.vid?" · "+S.vid:""):"",extras:extrasList().join(", "),
     date:d?ymd(d):"",flexible:!d,slot:$("slot").value,location:$("loc").value.trim(),people:"",
     phone:$("phone").value.trim(),prefer:S.pref,
-    notes:["Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
+    notes:[$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
     total:s?total():1,deposit:inq?0:dep(),depositDue:inq?"":ymd(depDue()),items,request:req};
   const okSent=()=>{show(true);if(d)BOOKED.add(ymd(d));};
   if(GSR){GSR.withSuccessHandler(t=>{let r={};try{r=JSON.parse(t);}catch(e){}if(r.ok===false)show(false);else okSent();}).withFailureHandler(()=>show(false)).submitBooking(payload);return;}
