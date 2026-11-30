@@ -463,7 +463,7 @@ footer a{color:#f4ece5}
 .callnote{margin:12px 0 4px;padding:12px 14px;border:1px dashed rgba(58,48,55,.35);border-radius:8px;font-size:13px;line-height:1.5}
 .callnote b{display:block;font:700 10px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 #tier{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
-.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}#evTimeField:not([hidden]){display:flex;flex-direction:column;gap:16px}.ac{position:relative}.ac-list{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fffdf8;border:1px solid #cfc4bd;box-shadow:0 10px 24px rgba(0,0,0,.14);max-height:280px;overflow:auto}.ac-list[hidden]{display:none}.ac-list button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px dashed #e4dad4;background:none;font:inherit;font-size:14px;color:#2b2328;cursor:pointer}.ac-list button small{display:block;margin-top:2px;color:#8a7b80;font-size:12px}.ac-list button:hover,.ac-list button:focus{background:#f4ece5}
+.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}#evTimeField:not([hidden]){display:flex;flex-direction:column;gap:16px}
 
 .plist .p,.opt .pr{white-space:nowrap}
 .plist .p small,.opt .pr small{font-size:.55em;letter-spacing:.04em;opacity:.7;margin-right:2px}
@@ -777,7 +777,8 @@ footer a{color:#f4ece5}
             <p class="bk-sub">Weddings &amp; events</p><div class="chips" id="pkgB"></div>
           </div>
 
-          <div id="evTimeField" hidden><div class="field"><span class="fl">What's the event?*</span><div class="chips" id="evTypeOpts"></div><input id="evOther" placeholder="Tell us what the event is" hidden></div><div class="field"><span class="fl">Guest count*</span><div class="chips" id="tierOpts"></div></div><div class="field"><label for="evVenue">Venue location*</label><div class="ac"><input id="evVenue" placeholder="Start typing the venue or address" autocomplete="off" oninput="document.getElementById('loc').value=this.value"><div class="ac-list" id="evVenueList" hidden></div></div></div><div class="field"><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div></div>
+          <div id="evTimeField" hidden><div class="field"><span class="fl">What's the event?*</span><div class="chips" id="evTypeOpts"></div><input id="evOther" placeholder="Tell us what the event is" hidden></div><div class="field"><span class="fl">Guest count*</span><div class="chips" id="tierOpts"></div></div><div class="field"><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div></div>
+          <div class="field" id="locField" hidden><label for="evVenue" id="locLabel">Venue location*</label><input id="evVenue" placeholder="Venue name and address" oninput="document.getElementById('loc').value=this.value"></div>
           <div class="field" id="vidField" hidden><span class="fl">Video style</span><div class="chips" id="vidOpts"></div></div>
 
           <div class="field"><span class="fl">When?*</span>
@@ -966,7 +967,7 @@ function render(){
   $("pkgA").innerHTML=SESSIONS[0].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("");
   $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
   const ev=isEvent()||S.pkg==="other";
-  $("evTimeField").hidden=!ev;$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");$("evOther").hidden=S.evType!=="Other";
+  $("evTimeField").hidden=!ev;$("locField").hidden=!S.pkg;$("locLabel").textContent=isEvent()?"Venue location*":"Location";$("evVenue").placeholder=isEvent()?"Venue name and address":"Where do you want to shoot?";$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");$("evOther").hidden=S.evType!=="Other";
   $("tierOpts").innerHTML=TIERS.map(t=>chip(t,t+" guests","",S.tier===t)).join("");
   $("vidField").hidden=true;S.vid="";
   $("vidOpts").innerHTML=VIDS.map(v=>chip(v,v,"",S.vid===v)).join("");
@@ -1002,11 +1003,6 @@ $("pkgA").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)r
 $("pkgB").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pkg=b.dataset.id;render();});
 $("tierOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.tier=b.dataset.id;render();});
 $("evTypeOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.evType=b.dataset.id;render();});
-(function(){const inp=$("evVenue"),box=$("evVenueList");let tm,ctl;const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-const fmt=f=>{const p=f.properties||{};const st=[p.housenumber,p.street].filter(Boolean).join(" ");const main=p.name||st;const sub=[p.name?st:"",p.city||p.county,p.state].filter(Boolean).join(", ");return [main,sub];};
-inp.addEventListener("input",()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<3){box.hidden=true;return;}tm=setTimeout(()=>{if(ctl)ctl.abort();ctl=new AbortController();fetch("https://photon.komoot.io/api/?limit=6&lang=en&lat=29.76&lon=-95.37&q="+encodeURIComponent(q),{signal:ctl.signal}).then(r=>r.json()).then(d=>{const seen=new Set();const rows=(d.features||[]).map(fmt).filter(r=>{const k=r.join("|");if(!r[0]||seen.has(k))return false;seen.add(k);return true;}).slice(0,5);box.innerHTML=rows.map(r=>`<button type="button" data-v="${esc(r[1]?r[0]+", "+r[1]:r[0])}">${esc(r[0])}${r[1]?`<small>${esc(r[1])}</small>`:""}</button>`).join("");box.hidden=!rows.length;}).catch(()=>{});},250);});
-box.addEventListener("mousedown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.dataset.v;$("loc").value=inp.value;box.hidden=true;});
-inp.addEventListener("blur",()=>setTimeout(()=>{box.hidden=true;},150));})();
 $("vidOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.vid=b.dataset.id;render();});
 $("prefOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pref=b.dataset.id;render();});
 $("addOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const id=b.dataset.id;
