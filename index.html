@@ -463,7 +463,7 @@ footer a{color:#f4ece5}
 .callnote{margin:12px 0 4px;padding:12px 14px;border:1px dashed rgba(58,48,55,.35);border-radius:8px;font-size:13px;line-height:1.5}
 .callnote b{display:block;font:700 10px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 #tier{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
-.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}
+.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}#evTimeField:not([hidden]){display:flex;flex-direction:column;gap:16px}
 
 .plist .p,.opt .pr{white-space:nowrap}
 .plist .p small,.opt .pr small{font-size:.55em;letter-spacing:.04em;opacity:.7;margin-right:2px}
@@ -777,8 +777,7 @@ footer a{color:#f4ece5}
             <p class="bk-sub">Weddings &amp; events</p><div class="chips" id="pkgB"></div>
           </div>
 
-          <div class="field" id="tierField" hidden style="display:none"><div class="chips" id="tierOpts"></div></div>
-          <div class="field" id="evTimeField" hidden><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div>
+          <div id="evTimeField" hidden><div class="field"><span class="fl">What's the event?*</span><div class="chips" id="evTypeOpts"></div></div><div class="field"><span class="fl">Guest count*</span><div class="chips" id="tierOpts"></div></div><div class="field"><label for="evVenue">Venue / location*</label><input id="evVenue" placeholder="Venue name and city" oninput="document.getElementById('loc').value=this.value"></div><div class="field"><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div></div>
           <div class="field" id="vidField" hidden><span class="fl">Video style</span><div class="chips" id="vidOpts"></div></div>
 
           <div class="field"><span class="fl">When?*</span>
@@ -942,6 +941,7 @@ const money=n=>"$"+n.toLocaleString("en-US");
 const allSessions=SESSIONS.flatMap(g=>g.items);
 const ticketNo=String(Math.floor(1000+Math.random()*9000));
 const TIERS=["Under 50","50–100","100–200","200+"];
+const EVTYPES=["Wedding","Nikkah","Dholki / mehndi","Engagement","Birthday / party","Other"];
 
 (function(){
   const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-quote":"Tell us about your event"};
@@ -966,7 +966,7 @@ function render(){
   $("pkgA").innerHTML=SESSIONS[0].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("");
   $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
   const ev=isEvent()||S.pkg==="other";
-  $("tierField").hidden=!isEvent();$("evTimeField").hidden=!ev;
+  $("evTimeField").hidden=!ev;$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");
   $("tierOpts").innerHTML=TIERS.map(t=>chip(t,t+" guests","",S.tier===t)).join("");
   const hv=!!(sess()&&sess().kind!=="photo");$("vidField").hidden=!hv;if(!hv)S.vid="";
   $("vidOpts").innerHTML=VIDS.map(v=>chip(v,v,"",S.vid===v)).join("");
@@ -1001,6 +1001,7 @@ function checkDate(){const d=shootDate();const n=$("dateNote");if(d&&BOOKED.has(
 $("pkgA").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pkg=b.dataset.id;render();});
 $("pkgB").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pkg=b.dataset.id;render();});
 $("tierOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.tier=b.dataset.id;render();});
+$("evTypeOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.evType=b.dataset.id;render();});
 $("vidOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.vid=b.dataset.id;render();});
 $("prefOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pref=b.dataset.id;render();});
 $("addOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const id=b.dataset.id;
@@ -1012,6 +1013,8 @@ function buildRequest(){
   return [`AFLAM REQUEST № ${ticketNo}`,
     `Shoot: ${s?s.t+" (from "+money(s.p)+")":"Something else / not sure"}`,
     S.vid?`Video style: ${S.vid}`:null,
+    S.evType?`Event: ${S.evType}`:null,
+    S.tier?`Guests: ${S.tier}`:null,
     $("evTime").value.trim()?`Event time: ${$("evTime").value.trim()}`:null,
     `Add-ons: ${extrasList().join(", ")||"None"}`,
     `Date: ${d?fmtD(d)+", "+d.getFullYear():"Flexible"}`,
@@ -1030,6 +1033,7 @@ $("sendBtn").addEventListener("click",()=>{
   if($("phone").value.replace(/\D/g,"").length<10)miss.push("your phone number");
   if(!S.pref)miss.push("how to reach you");
   if(!S.pkg)miss.push("what you need");
+  if(isEvent()){if(!S.evType)miss.push("what the event is");if(!S.tier)miss.push("your guest count");if(!$("evVenue").value.trim())miss.push("the venue");}
   if(!shootDate()&&!S.flex)miss.push("a date (or tap I'm flexible)");
   if(!$("agree").checked)miss.push("a check in the policies box");
   if(miss.length){$("err").textContent="Please add "+miss.join(", ").replace(/, ([^,]*)$/," and $1")+" to send.";return;}
@@ -1051,9 +1055,9 @@ $("sendBtn").addEventListener("click",()=>{
   const items=s?(s.from?[{label:s.t+" (starting price)",amount:s.p}]:[{label:s.t,amount:s.p}].concat(EXTRAS.filter(e=>S.extras.has(e.id)).map(e=>({label:e.t,amount:e.p})))):[{label:"Custom request",amount:0}];
   const payload={inquiry:inq,fixed:false,ticket:ticketNo,name:$("name").value.trim(),email,session:s?s.t:"Custom request",
     coverage:s?({photo:"Photos",video:"Video",both:"Photos + video"}[s.kind])+(S.vid?" · "+S.vid:""):"",extras:extrasList().join(", "),
-    date:d?ymd(d):"",flexible:!d,slot:$("slot").value,location:$("loc").value.trim(),people:"",
+    date:d?ymd(d):"",flexible:!d,slot:$("slot").value,location:$("loc").value.trim(),people:S.tier||"",
     phone:$("phone").value.trim(),prefer:S.pref,
-    notes:[$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
+    notes:[S.evType?"Event: "+S.evType:"",S.tier?"Guests: "+S.tier:"",$("evVenue").value.trim()?"Venue: "+$("evVenue").value.trim():"",$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
     total:s?total():1,deposit:inq?0:dep(),depositDue:inq?"":ymd(depDue()),items,request:req};
   const okSent=()=>{show(true);if(d)BOOKED.add(ymd(d));};
   if(GSR){GSR.withSuccessHandler(t=>{let r={};try{r=JSON.parse(t);}catch(e){}if(r.ok===false)show(false);else okSent();}).withFailureHandler(()=>show(false)).submitBooking(payload);return;}
