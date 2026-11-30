@@ -463,7 +463,7 @@ footer a{color:#f4ece5}
 .callnote{margin:12px 0 4px;padding:12px 14px;border:1px dashed rgba(58,48,55,.35);border-radius:8px;font-size:13px;line-height:1.5}
 .callnote b{display:block;font:700 10px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 #tier{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit}
-.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}#evTimeField:not([hidden]){display:flex;flex-direction:column;gap:16px}
+.pay-only[hidden],#guestsField[hidden],#tierField[hidden],#evTimeField[hidden]{display:none}#evTimeField:not([hidden]){display:flex;flex-direction:column;gap:16px}.ac{position:relative}.ac-list{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fffdf8;border:1px solid #cfc4bd;box-shadow:0 10px 24px rgba(0,0,0,.14);max-height:280px;overflow:auto}.ac-list[hidden]{display:none}.ac-list button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px dashed #e4dad4;background:none;font:inherit;font-size:14px;color:#2b2328;cursor:pointer}.ac-list button small{display:block;margin-top:2px;color:#8a7b80;font-size:12px}.ac-list button:hover,.ac-list button:focus{background:#f4ece5}
 
 .plist .p,.opt .pr{white-space:nowrap}
 .plist .p small,.opt .pr small{font-size:.55em;letter-spacing:.04em;opacity:.7;margin-right:2px}
@@ -777,7 +777,7 @@ footer a{color:#f4ece5}
             <p class="bk-sub">Weddings &amp; events</p><div class="chips" id="pkgB"></div>
           </div>
 
-          <div id="evTimeField" hidden><div class="field"><span class="fl">What's the event?*</span><div class="chips" id="evTypeOpts"></div></div><div class="field"><span class="fl">Guest count*</span><div class="chips" id="tierOpts"></div></div><div class="field"><label for="evVenue">Venue / location*</label><input id="evVenue" placeholder="Venue name and city" oninput="document.getElementById('loc').value=this.value"></div><div class="field"><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div></div>
+          <div id="evTimeField" hidden><div class="field"><span class="fl">What's the event?*</span><div class="chips" id="evTypeOpts"></div><input id="evOther" placeholder="Tell us what the event is" hidden></div><div class="field"><span class="fl">Guest count*</span><div class="chips" id="tierOpts"></div></div><div class="field"><label for="evVenue">Venue location*</label><div class="ac"><input id="evVenue" placeholder="Start typing the venue or address" autocomplete="off" oninput="document.getElementById('loc').value=this.value"><div class="ac-list" id="evVenueList" hidden></div></div></div><div class="field"><label for="evTime">Event time</label><input id="evTime" placeholder="ex: 7 PM – 11 PM"></div></div>
           <div class="field" id="vidField" hidden><span class="fl">Video style</span><div class="chips" id="vidOpts"></div></div>
 
           <div class="field"><span class="fl">When?*</span>
@@ -952,7 +952,7 @@ const EVTYPES=["Wedding","Nikkah","Dholki / mehndi","Engagement","Birthday / par
   ];
   $("priceList").innerHTML=lists.map(l=>`<div class="plist"><h3>${l.h.replace("&","&amp;")}</h3><p class="sub">${l.sub}</p>${
     l.rows.map(r=>`<div class="row pick" data-pkg="${r[3]}" role="button" tabindex="0"><span class="nd"><span class="n">${r[0]}</span><span class="d">${r[1]}</span></span><span class="dots"></span><span class="p">${r[2]}</span></div>`).join("")}</div>`).join("")
-    +`<p class="addons-line"><b>All video</b> Super 8 Camp Snap or 4K, your pick<br><b>Add-ons</b> ${EXTRAS.filter(e=>e.id!=="film24").map(e=>`<span style="white-space:nowrap">${e.t.replace(" · 12 photos","")} +${money(e.p)}</span>`).join(" · ")}</p>`
+    +`<p class="addons-line"><b>Add-ons</b> ${EXTRAS.filter(e=>e.id!=="film24").map(e=>`<span style="white-space:nowrap">${e.t.replace(" · 12 photos","")} +${money(e.p)}</span>`).join(" · ")}</p>`
     +`<div class="price-cta"><a class="btn" href="#book">Start your booking</a></div>`;
   const pick=e=>{const r=e.target.closest(".row.pick");if(!r)return;S.pkg=r.dataset.pkg;render();$("book").scrollIntoView({behavior:"smooth"});};
   $("priceList").addEventListener("click",pick);
@@ -966,9 +966,9 @@ function render(){
   $("pkgA").innerHTML=SESSIONS[0].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("");
   $("pkgB").innerHTML=SESSIONS[1].items.map(i=>chip(i.id,i.t,"from "+money(i.p),S.pkg===i.id)).join("")+chip("other","Something else / not sure","",S.pkg==="other");
   const ev=isEvent()||S.pkg==="other";
-  $("evTimeField").hidden=!ev;$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");
+  $("evTimeField").hidden=!ev;$("evTypeOpts").innerHTML=EVTYPES.map(t=>chip(t,t,"",S.evType===t)).join("");$("evOther").hidden=S.evType!=="Other";
   $("tierOpts").innerHTML=TIERS.map(t=>chip(t,t+" guests","",S.tier===t)).join("");
-  const hv=!!(sess()&&sess().kind!=="photo");$("vidField").hidden=!hv;if(!hv)S.vid="";
+  $("vidField").hidden=true;S.vid="";
   $("vidOpts").innerHTML=VIDS.map(v=>chip(v,v,"",S.vid===v)).join("");
   $("prefOpts").innerHTML=PREFS.map(p=>chip(p,p,"",S.pref===p)).join("");
   $("addOpts").innerHTML=EXTRAS.map(e=>chip(e.id,e.t,"+"+money(e.p),S.extras.has(e.id))).join("");
@@ -1002,6 +1002,11 @@ $("pkgA").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)r
 $("pkgB").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pkg=b.dataset.id;render();});
 $("tierOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.tier=b.dataset.id;render();});
 $("evTypeOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.evType=b.dataset.id;render();});
+(function(){const inp=$("evVenue"),box=$("evVenueList");let tm,ctl;const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const fmt=f=>{const p=f.properties||{};const st=[p.housenumber,p.street].filter(Boolean).join(" ");const main=p.name||st;const sub=[p.name?st:"",p.city||p.county,p.state].filter(Boolean).join(", ");return [main,sub];};
+inp.addEventListener("input",()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<3){box.hidden=true;return;}tm=setTimeout(()=>{if(ctl)ctl.abort();ctl=new AbortController();fetch("https://photon.komoot.io/api/?limit=6&lang=en&lat=29.76&lon=-95.37&q="+encodeURIComponent(q),{signal:ctl.signal}).then(r=>r.json()).then(d=>{const seen=new Set();const rows=(d.features||[]).map(fmt).filter(r=>{const k=r.join("|");if(!r[0]||seen.has(k))return false;seen.add(k);return true;}).slice(0,5);box.innerHTML=rows.map(r=>`<button type="button" data-v="${esc(r[1]?r[0]+", "+r[1]:r[0])}">${esc(r[0])}${r[1]?`<small>${esc(r[1])}</small>`:""}</button>`).join("");box.hidden=!rows.length;}).catch(()=>{});},250);});
+box.addEventListener("mousedown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();inp.value=b.dataset.v;$("loc").value=inp.value;box.hidden=true;});
+inp.addEventListener("blur",()=>setTimeout(()=>{box.hidden=true;},150));})();
 $("vidOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.vid=b.dataset.id;render();});
 $("prefOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.pref=b.dataset.id;render();});
 $("addOpts").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const id=b.dataset.id;
@@ -1013,7 +1018,7 @@ function buildRequest(){
   return [`AFLAM REQUEST № ${ticketNo}`,
     `Shoot: ${s?s.t+" (from "+money(s.p)+")":"Something else / not sure"}`,
     S.vid?`Video style: ${S.vid}`:null,
-    S.evType?`Event: ${S.evType}`:null,
+    S.evType?`Event: ${(S.evType==="Other"&&$("evOther").value.trim()?$("evOther").value.trim():S.evType)}`:null,
     S.tier?`Guests: ${S.tier}`:null,
     $("evTime").value.trim()?`Event time: ${$("evTime").value.trim()}`:null,
     `Add-ons: ${extrasList().join(", ")||"None"}`,
@@ -1033,7 +1038,7 @@ $("sendBtn").addEventListener("click",()=>{
   if($("phone").value.replace(/\D/g,"").length<10)miss.push("your phone number");
   if(!S.pref)miss.push("how to reach you");
   if(!S.pkg)miss.push("what you need");
-  if(isEvent()){if(!S.evType)miss.push("what the event is");if(!S.tier)miss.push("your guest count");if(!$("evVenue").value.trim())miss.push("the venue");}
+  if(isEvent()){if(!S.evType)miss.push("what the event is");else if(S.evType==="Other"&&!$("evOther").value.trim())miss.push("the event name");if(!S.tier)miss.push("your guest count");if(!$("evVenue").value.trim())miss.push("the venue");}
   if(!shootDate()&&!S.flex)miss.push("a date (or tap I'm flexible)");
   if(!$("agree").checked)miss.push("a check in the policies box");
   if(miss.length){$("err").textContent="Please add "+miss.join(", ").replace(/, ([^,]*)$/," and $1")+" to send.";return;}
@@ -1057,7 +1062,7 @@ $("sendBtn").addEventListener("click",()=>{
     coverage:s?({photo:"Photos",video:"Video",both:"Photos + video"}[s.kind])+(S.vid?" · "+S.vid:""):"",extras:extrasList().join(", "),
     date:d?ymd(d):"",flexible:!d,slot:$("slot").value,location:$("loc").value.trim(),people:S.tier||"",
     phone:$("phone").value.trim(),prefer:S.pref,
-    notes:[S.evType?"Event: "+S.evType:"",S.tier?"Guests: "+S.tier:"",$("evVenue").value.trim()?"Venue: "+$("evVenue").value.trim():"",$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
+    notes:[S.evType?"Event: "+(S.evType==="Other"&&$("evOther").value.trim()?$("evOther").value.trim():S.evType):"",S.tier?"Guests: "+S.tier:"",$("evVenue").value.trim()?"Venue: "+$("evVenue").value.trim():"",$("evTime").value.trim()?"Event time: "+$("evTime").value.trim():"","Phone: "+$("phone").value.trim(),"Prefers: "+S.pref,$("ig").value.trim()?"IG: "+$("ig").value.trim():"",$("notes").value.trim()].filter(Boolean).join(" · "),
     total:s?total():1,deposit:inq?0:dep(),depositDue:inq?"":ymd(depDue()),items,request:req};
   const okSent=()=>{show(true);if(d)BOOKED.add(ymd(d));};
   if(GSR){GSR.withSuccessHandler(t=>{let r={};try{r=JSON.parse(t);}catch(e){}if(r.ok===false)show(false);else okSent();}).withFailureHandler(()=>show(false)).submitBooking(payload);return;}
