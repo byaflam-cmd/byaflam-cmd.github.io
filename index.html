@@ -708,7 +708,7 @@ footer a{color:#f4ece5}
           <svg viewBox="0 0 120 80" class="ico"><rect x="6" y="18" width="108" height="56" rx="8"/><path d="M38 18l6-10h32l6 10"/><circle cx="60" cy="46" r="18"/><circle cx="60" cy="46" r="10" class="lens"/><circle cx="96" cy="30" r="3"/></svg>
           <span class="lcam">Canon · Olympus · Fujifilm</span>
           <h3>Digital <em>photography</em></h3>
-          <p>Shot on Canon, Olympus and Fujifilm digital cameras. Clean, colorful photos with a soft film-inspired edit, plus your full raw gallery.</p>
+          <p>Shot on Canon, Olympus and Fujifilm digital cameras. Clean, colorful photos with a soft film-inspired edit.</p>
         </article>
         <article class="luxc">
           <span class="lnum">02</span>
@@ -912,9 +912,9 @@ const CONFIG = {
 };
 const SESSIONS = [
   {group:"Portrait & lifestyle sessions", sub:"Graduations, engagement shoots, couples, maternity, birthdays and more. Set prices.", items:[
-    {id:"g-photo", t:"Photo session", p:150, h:1, kind:"photo", inc:["1 hour","50 edited film-toned photos","Full raw photo gallery","2 locations + outfit change"]},
+    {id:"g-photo", t:"Photo session", p:150, h:1, kind:"photo", inc:["1 hour","50 edited film-toned photos","2 locations + outfit change"]},
     {id:"g-video", t:"Video session", p:150, h:1, kind:"video", inc:["1 hour","30–45 sec vintage-style highlight","All raw video clips","2 locations + outfit change"]},
-    {id:"g-duo", t:"Duo photo + video", p:275, h:1.5, kind:"both", inc:["1.5 hours","50 edited photos + raw gallery","30–45 sec highlight + raw clips","2 locations + outfit change"]},
+    {id:"g-duo", t:"Duo photo + video", p:275, h:1.5, kind:"both", inc:["1.5 hours","50 edited photos","30–45 sec highlight + raw clips","2 locations + outfit change"]},
     {id:"g-mini", t:"Mini photo session", p:75, h:0.5, kind:"photo", inc:["30 minutes","25 edited photos","1 location"]}]},
   {group:"Weddings, nikkahs & events", sub:"Every price is custom.", items:[
             {id:"e-quote", t:"Custom event quote", from:1, p:600, h:0, kind:"both", inc:["Custom quote for your event"]}]}
@@ -945,7 +945,7 @@ const TIERS=["Under 50","50–100","100–200","200+"];
 const EVTYPES=["Wedding","Nikkah","Dholki / mehndi","Engagement","Birthday / party","Other"];
 
 (function(){
-  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos + raw gallery","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-quote":"Tell us about your event"};
+  const SH={"g-mini":"30 min · 25 edited photos","g-photo":"1 hour · 50 edited photos","g-video":"1 hour · highlight film + raw clips","g-duo":"1.5 hours · photos + video","e-quote":"Tell us about your event"};
   const P=SESSIONS[0].items.slice().sort((a,b)=>a.p-b.p||(a.kind==="photo"?-1:1));
   const lists=[
     {h:"Portraits",sub:"Grads, couples, maternity, birthdays.",rows:P.map(i=>[i.t,SH[i.id],"<small>from</small> "+money(i.p),i.id])},
